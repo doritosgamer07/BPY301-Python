@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ name }} - Year 1 Planning{% endblock %}
+
+{% block content %}
+<h1>{{ name }}</h1>
+
+<form method="get" action="{{ url_for('state') }}">
+    <select name="name">
+        {% for s in states %}
+            {% if s == name %}
+            <option value="{{ s }}" selected>{{ s }}</option>
+            {% else %}
+            <option value="{{ s }}">{{ s }}</option>
+            {% endif %}
+        {% endfor %}
+    </select>
+    <button>Show</button>
+</form>
+
+<img src="data:image/png;base64,{{ chart }}" alt="Live births in {{ name }} (2000-2025)">
+
+{% if b2019 and b2025 %}
+<p>
+    In <strong>{{ name }}</strong>, live births changed from
+    <strong>{{ "{:,.0f}".format(b2019) }}</strong> in 2019 (Year 1 of 2026) to
+    <strong>{{ "{:,.0f}".format(b2025) }}</strong> in 2025 (Year 1 of 2032).
+</p>
+{% endif %}
+
+<table>
+    <thead>
+        <tr>
+            <th>Year</th>
+            <th>Births</th>
+            <th>Population</th>
+            <th>Birth Rate (per 1,000)</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.year }}</td>
+            <td>{{ "{:,.0f}".format(row.births) }}</td>
+            <td>{{ "{:,.0f}".format(row.population) }}</td>
+            <td>{{ "{:.2f}".format(row.birth_rate) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
