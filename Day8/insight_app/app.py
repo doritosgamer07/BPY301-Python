@@ -1,4 +1,18 @@
 from flask import Flask, render_template, jsonify
+import pandas as pd
+import base64
+import io
+import sqlite3
+
+from flask import Flask, render_template,jsonify,request
+from matplotlib.figure import Figure
+
+DB = "data/hies.db"
+df = pd.read_csv("data/kopitiam_clean.csv")
+
+df["year"] = df["date"].dt.year
+with sqlite3.connect(DB) as con:    
+    df.to_sql("hies", con, index=False, if_exists="replace")
 
 app = Flask(__name__)
 
@@ -6,6 +20,14 @@ app = Flask(__name__)
 # @app.route("/")
 # def home():
 #     return "<h1>Hello from Flask!</h1>"
+
+@app.route ("/state")
+def state () :
+    name = request.args.get ("name", "Johor")
+    t = query("""SELECT year, income_mean, expenditure_mean
+        FROM hies WHERE state = ? ORDER BY year""", (name, ) )
+    rows = t.to_dict ("records")
+    return render_template("state.html", name=name, rows=rows)
 
 @app.route ("/about")
 def about():
@@ -37,7 +59,9 @@ def home():
 
 from cleaning import clean_data
 
-df = clean_data("data/hies_messy.csv")
+def query(sql, params=()):
+    with sqlite3.connect(DB) as con:
+        return pd.read_sql(sql, con, params=params)
 
 def summary_table():
     """"2024 only: mean income, mean spending and what is left, by state."""

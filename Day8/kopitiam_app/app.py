@@ -6,12 +6,11 @@ Run it from inside the kopitiam_app folder:
 Fill in every TODO. Check your work with:
     uv run python check_lab9.py
 """
-from flask import Flask, render_template, jsonify
-import pandas as pd
+
+
 
 app = Flask(__name__)
-
-df = pd.read_csv("data/kopitiam_clean.csv")   # the Lab 8 data, already cleaned
+   # the Lab 8 data, already cleaned
 OUTLETS = ["SS2", "Bangsar", "Cheras"]
 
 
@@ -23,6 +22,9 @@ def outlet_summary():
     # TODO Part C
     pass
 
+def query(sql, params=()):
+    with sqlite3.connect(DB) as con:
+        return pd.read_sql(sql, con, params=params)
 
 # TODO Part A: a route for "/" that shows home.html
 
