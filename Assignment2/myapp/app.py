@@ -52,6 +52,11 @@ def about():
     return render_template("about.html")
 
 
+@app.route("/conclusion")
+def conclusion():
+    return render_template("conclusion.html")
+
+
 def get_summary_df():  
     t = query("SELECT state, year, births FROM births WHERE year IN (2019, 2025)")  # AI
     b19 = t[t["year"] == 2019][["state", "births"]].rename(columns={"births": "births_2019"})  # AI
@@ -77,8 +82,8 @@ def state():
     if t.empty:  
         return render_template("nodata.html", name=name), 404  
     chart = chart_png(t, f"{name}: Live Births (2000-2025)")  
-    b2019 = t.loc[t["year"] == 2019, "births"].squeeze() if 2019 in t["year"].values else None  # AI
-    b2025 = t.loc[t["year"] == 2025, "births"].squeeze() if 2025 in t["year"].values else None  # AI
+    b2019 = t.loc[t["year"] == 2019, "births"].squeeze() if 2019 in t["year"].values else None  
+    b2025 = t.loc[t["year"] == 2025, "births"].squeeze() if 2025 in t["year"].values else None  
     rows = t.to_dict("records")  
     return render_template("state.html", name=name, rows=rows, states=STATES, chart=chart, b2019=b2019, b2025=b2025)  
 
@@ -86,7 +91,7 @@ def state():
 @app.route("/api/summary")
 def api_summary():
     s = get_summary_df()  
-    return jsonify(s.to_dict("records"))  
+    return s.to_dict("records")  
 
 
 @app.errorhandler(404) 

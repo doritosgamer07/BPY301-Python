@@ -20,7 +20,11 @@
             <td>{{ row.state }}</td>
             <td>{{ "{:,.0f}".format(row.births_2019) }}</td>
             <td>{{ "{:,.0f}".format(row.births_2025) }}</td>
-            <td>{{ "{:.2f}%".format(row.pct_change) }}</td>
+            {% if row.pct_change > 0 %}
+            <td style="color: green">{{ "{:.2f}%".format(row.pct_change) }}</td>
+            {% else %}
+            <td style="color: red">{{ "{:.2f}%".format(row.pct_change) }}</td>
+            {% endif%}
         </tr>
         {% endfor %}
     </tbody>

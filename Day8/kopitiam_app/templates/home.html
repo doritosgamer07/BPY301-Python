@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Home - Kopitiam App{% endblock %}
+
+{% block content %}
+<h1>Kopitiam Sales Dashboard</h1>
+<p>Welcome! Use the menu above to view the outlet summary or visit an outlet page.</p>
+<ul>
+    {% for o in outlets %}
+    <li><a href="{{ url_for('outlet', name=o) }}">{{ o }}</a></li>
+    {% endfor %}
+</ul>
+{% endblock %}

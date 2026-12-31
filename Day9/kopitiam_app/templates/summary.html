@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Summary - Kopitiam App{% endblock %}
+
+{% block content %}
+<h1>Outlet Summary</h1>
+<table>
+    <thead>
+        <tr>
+            <th>Outlet</th>
+            <th>Days</th>
+            <th>Total Cups</th>
+            <th>Median Cups</th>
+            <th>Max Cups</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            <td><a href="{{ url_for('outlet', name=row.outlet) }}">{{ row.outlet }}</a></td>
+            <td>{{ "{:,.0f}".format(row.days) }}</td>
+            <td>{{ "{:,.0f}".format(row.total_cups) }}</td>
+            <td>{{ "{:,.1f}".format(row.median_cups) }}</td>
+            <td>{{ "{:,.0f}".format(row.max_cups) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<p>
+    <strong>Insight:</strong> {{ rows[0].outlet }} had the highest total sales with
+    {{ "{:,.0f}".format(rows[0].total_cups) }} cups across {{ rows[0].days }} days.
+</p>
+{% endblock %}

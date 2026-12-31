@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ name }} - Kopitiam App{% endblock %}
+
+{% block content %}
+{% if found %}
+<h1>{{ name }}</h1>
+<p><strong>Median cups per day:</strong> {{ "{:,.1f}".format(median_cups) }}</p>
+<p><strong>Best day:</strong> {{ best_date }} ({{ "{:,.0f}".format(best_cups) }} cups)</p>
+{% else %}
+<h1>No outlet called {{ name }}</h1>
+<p>Try SS2, Bangsar, or Cheras.</p>
+{% endif %}
+{% endblock %}

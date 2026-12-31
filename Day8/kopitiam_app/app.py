@@ -1,16 +1,8 @@
-"""Lab Exercise 9 · The kopitiam web app.
-
-Run it from inside the kopitiam_app folder:
-    uv run flask --app app run --debug
-
-Fill in every TODO. Check your work with:
-    uv run python check_lab9.py
-"""
-
-
+import pandas as pd
+from flask import Flask, render_template, jsonify
 
 app = Flask(__name__)
-   # the Lab 8 data, already cleaned
+df = pd.read_csv("data/kopitiam_clean.csv")
 OUTLETS = ["SS2", "Bangsar", "Cheras"]
 
 
@@ -19,23 +11,49 @@ def outlet_summary():
 
     Sorted by total_cups, biggest first.
     """
-    # TODO Part C
-    pass
-
-def query(sql, params=()):
-    with sqlite3.connect(DB) as con:
-        return pd.read_sql(sql, con, params=params)
-
-# TODO Part A: a route for "/" that shows home.html
-
-
-# TODO Part A: a route for "/about" that shows about.html
+    summary = (
+        df.groupby("outlet")["cups"]
+        .agg(days="count", total_cups="sum", median_cups="median", max_cups="max")
+        .reset_index()
+        .sort_values("total_cups", ascending=False)
+    )
+    return summary
 
 
-# TODO Part B: a route for "/outlet/<name>" that shows outlet.html
+@app.route("/")
+def home():
+    return render_template("home.html", outlets=OUTLETS)
 
 
-# TODO Part C: a route for "/summary" that shows summary.html
+@app.route("/about")
+def about():
+    return render_template("about.html")
 
 
-# TODO Part D: a route for "/api/summary" that returns outlet_summary() as JSON
+@app.route("/outlet/<name>")
+def outlet(name):
+    sub = df[df["outlet"] == name].dropna(subset=["cups"])
+    if sub.empty:
+        return render_template("outlet.html", name=name, found=False)
+    median_cups = sub["cups"].median()
+    best_row = sub.loc[sub["cups"].idxmax()]
+    return render_template(
+        "outlet.html",
+        name=name,
+        found=True,
+        median_cups=median_cups,
+        best_date=best_row["date"],
+        best_cups=best_row["cups"],
+    )
+
+
+@app.route("/summary")
+def summary():
+    rows = outlet_summary().to_dict("records")
+    return render_template("summary.html", rows=rows)
+
+
+@app.route("/api/summary")
+def api_summary():
+    rows = outlet_summary().to_dict("records")
+    return jsonify(rows)

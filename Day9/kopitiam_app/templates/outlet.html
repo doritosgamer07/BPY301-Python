@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ name }} - Kopitiam App{% endblock %}
+
+{% block content %}
+<h1>Outlet: {{ name }}</h1>
+
+<form method="get" action="{{ url_for('outlet') }}">
+    <select name="name">
+        {% for o in outlets %}
+            {% if o == name %}
+            <option value="{{ o }}" selected>{{ o }}</option>
+            {% else %}
+            <option value="{{ o }}">{{ o }}</option>
+            {% endif %}
+        {% endfor %}
+    </select>
+    <button>Show</button>
+</form>
+
+{% if found %}
+<img src="data:image/png;base64,{{ chart }}" alt="Daily cups sold at {{ name }}">
+<p><strong>Median cups per day:</strong> {{ "{:,.1f}".format(median_cups) }}</p>
+<p><strong>Best day:</strong> {{ best_date }} ({{ "{:,.0f}".format(best_cups) }} cups)</p>
+{% else %}
+<h2>No outlet called {{ name }}</h2>
+<p>Pick SS2, Bangsar, or Cheras from the dropdown above.</p>
+{% endif %}
+{% endblock %}
